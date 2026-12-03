@@ -1,4 +1,4 @@
-# Jaṭā
+# Jata
 
 A standalone, offline macOS desktop app that generates passwords. It is a generator only, not a password manager. It runs as a native window (no browser) and is sandboxed with no network entitlements, so macOS blocks all network access.
 
@@ -8,7 +8,7 @@ Requires macOS 13+ and the Swift toolchain (Xcode or Command Line Tools).
 
 ```sh
 ./build_app.sh
-open "build/Jaṭā.app"
+open "build/Jata.app"
 ```
 
 The app is ad-hoc signed. If you copy it to another Mac, the first launch may need right-click → Open.
@@ -58,7 +58,7 @@ This rule narrows the possible passwords slightly compared with fully random cha
 
 ```
 Package.swift
-build_app.sh                 builds build/Jaṭā.app
+build_app.sh                 builds build/Jata.app
 entitlements.plist           sandbox on, no network entitlements
 Sources/PasswordCore/        generator and used-password store (no UI)
 Sources/Jata/                SwiftUI app

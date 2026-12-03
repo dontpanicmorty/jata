@@ -7,7 +7,7 @@ struct JataApp: App {
     init() { NSApplication.shared.setActivationPolicy(.regular); NSApplication.shared.activate(ignoringOtherApps: true) }
     var body: some Scene {
         // A standard title bar: the window buttons sit in their own strip, so content can never scroll under them.
-        WindowGroup("Jaṭā") { ContentView() }
+        WindowGroup("Jata") { ContentView() }
             .windowToolbarStyle(.unified(showsTitle: true))
             .windowResizability(.contentSize)
     }
