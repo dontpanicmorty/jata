@@ -1,7 +1,7 @@
-# Jaṭā – rules for this app
+# Jata – rules for this app
 
 ## Build and platform
-- Build with `./build_app.sh`, which writes `build/Jaṭā.app`. Run the tests with `swift test`.
+- Build with `./build_app.sh`, which writes `build/Jata.app`. Run the tests with `swift test`.
 - The app is sandboxed with no network access (`entitlements.plist`). Keep it that way: it must work fully offline.
 - No Homebrew. Install tools from the vendor's own download or installer.
 
