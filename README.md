@@ -54,6 +54,77 @@ This rule narrows the possible passwords slightly compared with fully random cha
 - With very small pools, such as digits only at length 8, a short or narrow password could be recovered from the hash file by brute force. Don't rely on the hash to protect those.
 - With very small pools, enough used passwords can leave no unused ones. The app then shows an error.
 
+### Menus and keyboard shortcuts
+
+<details>
+<summary>What each menu holds, with its shortcuts (click to expand)</summary>
+
+**Jata (app menu)**
+
+| Item | Shortcut |
+| --- | --- |
+| About Jata | – |
+| Hide Jata | ⌘H |
+| Quit Jata | ⌘Q |
+
+**File**
+
+| Item | Shortcut |
+| --- | --- |
+| New Password | ⌘N (or Return) |
+| Close | ⌘W |
+
+**Edit**
+
+| Item | Shortcut |
+| --- | --- |
+| Undo | ⌘Z |
+| Redo | ⇧⌘Z |
+| Cut | ⌘X |
+| Copy | ⌘C |
+| Paste | ⌘V |
+| Delete | – |
+| Select All | ⌘A |
+| Copy Password | ⇧⌘C |
+
+**View**
+
+| Item | Shortcut |
+| --- | --- |
+| Avoid Look-Alike Characters | – |
+| Enter Full Screen | ⌃⌘F |
+
+**Tools**
+
+| Item | Shortcut |
+| --- | --- |
+| Mark Password as Used | ⌘U |
+| Clear Used-Password History… | – |
+| Lowercase Letters | – |
+| Uppercase Letters | – |
+| Digits | – |
+| Special Characters | – |
+| Make Longer | ⌘= |
+| Make Shorter | ⌘− |
+| Reset Settings to Defaults | – |
+
+**Window**
+
+| Item | Shortcut |
+| --- | --- |
+| Minimize | ⌘M |
+| Zoom | – |
+| Bring All to Front | – |
+| The app's windows | – |
+
+**Help**
+
+| Item | Shortcut |
+| --- | --- |
+| Jata Help | ⌘? |
+
+</details>
+
 ## Layout
 
 ```
