@@ -10,6 +10,136 @@ struct JataApp: App {
         WindowGroup("Jata") { ContentView() }
             .windowToolbarStyle(.unified(showsTitle: true))
             .windowResizability(.contentSize)
+            .commands { JataCommands() }
+        Window("Jata Help", id: "help") { HelpView() }
+            .windowResizability(.contentSize)
+            .commandsRemoved()  // opened from Help, so it isn't listed again in the Window menu
+    }
+}
+
+// MARK: - Menu bar
+
+/// What the menu bar can do in the front window. The window publishes it with `focusedSceneValue`.
+struct JataActions {
+    var newPassword: () -> Void
+    var copy: () -> Void
+    var markUsed: () -> Void
+    var clearHistory: () -> Void
+    var hasPassword: Bool
+    var usedCount: Int
+    var options: Binding<PasswordOptions>
+}
+
+private struct JataActionsKey: FocusedValueKey { typealias Value = JataActions }
+
+extension FocusedValues {
+    var jata: JataActions? {
+        get { self[JataActionsKey.self] }
+        set { self[JataActionsKey.self] = newValue }
+    }
+}
+
+/// File, Edit, View, Tools, Window and Help. SwiftUI supplies the standard Edit, View and Window items; these
+/// add Jata's own.
+struct JataCommands: Commands {
+    @FocusedValue(\.jata) private var jata
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some Commands {
+        // File
+        CommandGroup(replacing: .newItem) {
+            Button("New Password") { jata?.newPassword() }
+                .keyboardShortcut("n")
+                .disabled(jata == nil)
+        }
+
+        // Edit
+        CommandGroup(after: .pasteboard) {
+            Divider()
+            Button("Copy Password") { jata?.copy() }
+                .keyboardShortcut("c", modifiers: [.command, .shift])
+                .disabled(!(jata?.hasPassword ?? false))
+        }
+
+        // View
+        CommandGroup(before: .toolbar) {
+            Toggle("Avoid Look-Alike Characters", isOn: option(\.excludeAmbiguous))
+                .disabled(jata == nil)
+            Divider()
+        }
+
+        // Tools
+        CommandMenu("Tools") {
+            Button("Mark Password as Used") { jata?.markUsed() }
+                .keyboardShortcut("u")
+                .disabled(!(jata?.hasPassword ?? false))
+            Button("Clear Used-Password History…") { jata?.clearHistory() }
+                .disabled((jata?.usedCount ?? 0) == 0)
+            Divider()
+            Toggle("Lowercase Letters", isOn: option(\.useLower)).disabled(jata == nil)
+            Toggle("Uppercase Letters", isOn: option(\.useUpper)).disabled(jata == nil)
+            Toggle("Digits", isOn: option(\.useDigits)).disabled(jata == nil)
+            Toggle("Special Characters", isOn: option(\.useSpecial)).disabled(jata == nil)
+            Divider()
+            Button("Make Longer") { jata?.options.wrappedValue.length += 1 }
+                .keyboardShortcut("=", modifiers: .command)
+                .disabled(jata == nil || (jata?.options.wrappedValue.length ?? 0) >= PasswordOptions.maxLength)
+            Button("Make Shorter") { jata?.options.wrappedValue.length -= 1 }
+                .keyboardShortcut("-", modifiers: .command)
+                .disabled(jata == nil || (jata?.options.wrappedValue.length ?? 0) <= PasswordOptions.minLength)
+            Divider()
+            Button("Reset Settings to Defaults") { jata?.options.wrappedValue = PasswordOptions() }
+                .disabled(jata == nil)
+        }
+
+        // Help
+        CommandGroup(replacing: .help) {
+            Button("Jata Help") { openWindow(id: "help") }.keyboardShortcut("?")
+        }
+    }
+
+    private func option(_ key: WritableKeyPath<PasswordOptions, Bool>) -> Binding<Bool> {
+        Binding(get: { jata?.options.wrappedValue[keyPath: key] ?? false },
+                set: { jata?.options.wrappedValue[keyPath: key] = $0 })
+    }
+}
+
+struct HelpView: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Jata").font(.largeTitle.bold())
+            Text("An offline password generator. Nothing leaves this Mac.").foregroundStyle(.secondary)
+            section("Making a password", [
+                "A new password appears as soon as Jata opens and whenever you change a setting.",
+                "New Password (⌘N or Return) makes another. Copy (⇧⌘C) copies it; the clipboard clears itself after 30 seconds.",
+                "Digits are shown in blue and special characters in orange, so the password is easier to read.",
+            ])
+            section("Settings", [
+                "Choose the length and which kinds of characters to use, with a minimum count for each.",
+                "Avoid Look-Alike Characters leaves out I, l, 1, O, 0 and |.",
+                "Repeats sets how many different characters must appear before any character repeats.",
+                "Settings are kept between launches. Tools ▸ Reset Settings to Defaults starts over.",
+            ])
+            section("Used passwords", [
+                "Mark Password as Used (⌘U) remembers a password so it's never suggested again.",
+                "Only a salted hash is stored, never the password itself.",
+                "Tools ▸ Clear Used-Password History… forgets them all.",
+            ])
+        }
+        .padding(28)
+        .frame(width: 520, alignment: .leading)
+    }
+
+    private func section(_ title: String, _ lines: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title).font(.title3.bold())
+            ForEach(lines, id: \.self) { line in
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text("•")
+                    Text(line).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
     }
 }
 
@@ -127,6 +257,9 @@ struct ContentView: View {
         .onChange(of: options) { _ in save(); generate() }
         .onChange(of: fullCycle) { _ in save(); generate() }
         .onChange(of: cycle) { _ in save(); generate() }
+        .focusedSceneValue(\.jata, JataActions(
+            newPassword: generate, copy: copy, markUsed: markUsed, clearHistory: { confirmClear = true },
+            hasPassword: error == nil && !password.isEmpty, usedCount: usedCount, options: $options))
     }
 
     // MARK: the password
